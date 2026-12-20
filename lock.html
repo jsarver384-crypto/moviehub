@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MOVIE HUB - Lock Screen</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;height:100vh;overflow:hidden;
+ font-family:Arial,sans-serif;color:white;
+ background:linear-gradient(145deg,#020817,#09264c,#06101f);
+ display:flex;align-items:center;justify-content:center;
+}
+.screen{text-align:center;width:90%}
+.date{font-size:19px;letter-spacing:1px}
+#clock{font-size:76px;font-weight:300;margin:12px 0}
+.brand{font-size:25px;font-weight:bold;letter-spacing:5px;margin-top:65px}
+.track{
+ position:relative;margin:55px auto 0;
+ width:100%;max-width:340px;height:62px;
+ border:1px solid #ffffff55;border-radius:40px;
+ background:#ffffff18;touch-action:none;
+}
+.track span{
+ position:absolute;left:0;top:0;width:60px;height:60px;
+ border-radius:50%;background:#19a9ff;
+ display:grid;place-items:center;font-size:27px;
+}
+.label{position:absolute;inset:0;display:grid;place-items:center;
+ font-size:14px;letter-spacing:2px;color:#ffffffbb;pointer-events:none}
+</style>
+</head>
+<body>
+<div class="screen">
+ <div class="date" id="date"></div>
+ <div id="clock">00:00</div>
+ <div class="brand">MOVIE HUB</div>
+ <div class="track" id="track">
+  <div class="label">SLIDE TO UNLOCK</div>
+  <span id="knob">➜</span>
+ </div>
+</div>
+<script>
+function updateClock(){
+ const d=new Date();
+ document.getElementById('clock').textContent=
+ d.toLocaleTimeString([], {hour:'2-digit',minute:'2-digit',hour12:true});
+ document.getElementById('date').textContent=
+ d.toLocaleDateString([], {weekday:'long',day:'numeric',month:'long'});
+}
+updateClock();setInterval(updateClock,1000);
+
+const track=document.getElementById('track');
+const knob=document.getElementById('knob');
+let start=0, dragging=false, unlocked=false;
+
+knob.addEventListener('pointerdown',e=>{
+ dragging=true;start=e.clientX;knob.setPointerCapture(e.pointerId);
+});
+knob.addEventListener('pointermove',e=>{
+ if(!dragging||unlocked)return;
+ let max=track.clientWidth-knob.offsetWidth;
+ let x=Math.max(0,Math.min(max,e.clientX-start));
+ knob.style.left=x+'px';
+ if(x>=max-5){
+  unlocked=true;
+  location.href='/home';
+ }
+});
+function reset(){
+ if(!unlocked){dragging=false;knob.style.left='0px'}
+}
+knob.addEventListener('pointerup',reset);
+knob.addEventListener('pointercancel',reset);
+</script>
+</body>
+</html>

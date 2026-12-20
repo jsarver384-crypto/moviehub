@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MOVIE HUB ADMIN</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#080d18;color:white;font-family:Arial}
+header{padding:20px;background:#111a2b;border-bottom:2px solid #00d5e8}
+.logo{color:#00d5e8;font-size:23px;font-weight:bold}
+.box{max-width:480px;margin:25px auto;padding:22px;background:#121d30;border-radius:15px;border:1px solid #263c58}
+h2{color:#00d5e8}
+label{display:block;margin-top:18px;color:#ccc}
+input{width:100%;padding:14px;margin-top:8px;background:#202d42;border:1px solid #40516b;border-radius:8px;color:white}
+button,.change{display:block;width:100%;padding:15px;margin-top:18px;background:#00a9bd;color:white;border:0;border-radius:8px;font-weight:bold;text-align:center;text-decoration:none}
+.change{background:#263c58}
+.deleteBtn{background:#c62828;width:auto;padding:10px 15px;margin:0}
+a.back{display:block;text-align:center;margin-top:20px;color:#00d5e8}
+#message{text-align:center;margin-top:15px}
+.movie{background:#202d42;padding:13px;margin-top:12px;border-radius:9px;display:flex;justify-content:space-between;align-items:center;gap:10px}
+#deleteArea{display:none}
+</style>
+</head>
+<body>
+<header><div class="logo">MOVIE HUB / ADMIN</div></header>
+
+<div class="box">
+<h2>Admin Dashboard</h2>
+
+<form id="uploadForm">
+<label>Admin Password</label>
+<input name="password" type="password" required placeholder="Enter password">
+<label>Movie Name</label>
+<input name="title" required placeholder="Enter movie name">
+<label>Select Video</label>
+<input name="video" type="file" accept="video/*" required>
+<label>Select Thumbnail Image</label>
+<input name="thumbnail" type="file" accept="image/jpeg,image/png,image/webp">
+<button type="submit">UPLOAD MOVIE</button>
+</form>
+
+<div id="message"></div>
+
+<a class="change" href="change-password.html">CHANGE PASSWORD</a>
+
+<button onclick="openDelete()">DELETE MOVIES</button>
+
+<div id="deleteArea">
+<h2>Delete Movie List</h2>
+<input id="deletePassword" type="password" placeholder="Enter Admin Password">
+<button onclick="loadDeleteList()">SHOW MOVIES</button>
+<div id="movieList"></div>
+</div>
+
+<a class="back" href="/home">Back to Home</a>
+</div>
+
+<script>
+let savedPassword='';
+
+document.getElementById('uploadForm').onsubmit=async function(e){
+e.preventDefault();
+const msg=document.getElementById('message');
+const btn=this.querySelector('button');
+btn.disabled=true;
+msg.textContent='Uploading... Please wait.';
+try{
+const r=await fetch('/api/upload',{method:'POST',body:new FormData(this)});
+const data=await r.json();
+msg.textContent=r.ok?data.message:data.error;
+if(r.ok)this.reset();
+}catch(e){msg.textContent='Upload failed. Check server.';}
+btn.disabled=false;
+};
+
+function openDelete(){
+document.getElementById('deleteArea').style.display='block';
+}
+
+async function loadDeleteList(){
+savedPassword=document.getElementById('deletePassword').value;
+const list=document.getElementById('movieList');
+if(!savedPassword){alert('Enter Admin Password');return;}
+
+try{
+const r=await fetch('/api/movies');
+const movies=await r.json();
+
+if(!movies.length){
+list.innerHTML='<p>No movies found.</p>';
+return;
+}
+
+list.innerHTML=movies.map(m=>`
+<div class="movie">
+<span>${escapeText(m.title)}</span>
+<button class="deleteBtn" onclick="deleteMovie('${encodeURIComponent(m.id)}','${escapeText(m.title).replace(/'/g,"&#39;")}')">DELETE</button>
+</div>`).join('');
+
+}catch(e){list.textContent='Could not load movies.';}
+}
+
+function escapeText(s){
+return String(s).replace(/[&<>"']/g,c=>({
+'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+}[c]));
+}
+
+async function deleteMovie(id,title){
+if(!confirm('Delete "'+title+'" permanently?'))return;
+try{
+const r=await fetch('/api/delete-movie',{
+method:'POST',
+headers:{'Content-Type':'application/json'},
+body:JSON.stringify({id:decodeURIComponent(id),password:savedPassword})
+});
+const data=await r.json();
+if(!r.ok){alert(data.error||'Delete failed');return;}
+alert('Movie deleted!');
+loadDeleteList();
+}catch(e){alert('Server error.');}
+}
+</script>
+</body>
+</html>

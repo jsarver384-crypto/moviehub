@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MOVIE HUB PLAYER</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#090909;color:white;font-family:Arial}
+header{padding:20px;background:#151515;border-bottom:1px solid #333}
+.logo{font-size:24px;color:#ff2633;font-weight:bold}
+.container{max-width:950px;margin:25px auto;padding:15px}
+.back{background:#e50914;color:white;border:0;padding:12px 18px;border-radius:8px}
+h2{font-size:25px;margin-top:30px}
+.player{background:#000;border:1px solid #333;border-radius:12px;overflow:hidden;margin-top:20px}
+video{width:100%;display:block;max-height:75vh}
+.info{background:#171717;padding:18px;border-radius:10px;margin-top:15px;color:#aaa}
+</style>
+</head>
+<body>
+<header><div class="logo">🎬 MOVIE HUB</div></header>
+
+<div class="container">
+<button class="back" onclick="location.href='/'">← BACK HOME</button>
+
+<h2 id="title">Loading Movie...</h2>
+
+<div class="player">
+<video id="player" controls playsinline></video>
+</div>
+
+<div class="info">🍿 Enjoy your movie on MOVIE HUB.</div>
+</div>
+
+<script>
+const id=new URLSearchParams(location.search).get('id');
+
+async function load(){
+try{
+const r=await fetch('/api/movies');
+const movies=await r.json();
+const movie=movies.find(m=>m.id===id);
+if(!movie){
+document.getElementById('title').textContent='Movie not found';
+return;
+}
+document.getElementById('title').textContent=movie.title;
+document.getElementById('player').src='/uploads/'+encodeURIComponent(movie.id);
+}catch(e){
+document.getElementById('title').textContent='Unable to load movie';
+}
+}
+load();
+</script>
+</body>
+</html>

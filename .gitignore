@@ -1,0 +1,6 @@
+admin_password.txt
+uploads/
+thumbnails/
+__pycache__/
+*.pyc
+.env
